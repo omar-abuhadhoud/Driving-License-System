@@ -1,46 +1,47 @@
-# DVLD (Driving & Vehicle License Department) System 🚗
+# DVLD - Driving License Management
 
-A comprehensive, enterprise-grade desktop application designed to automate the management of driving licenses, tests, and traffic operations. This system manages the complete lifecycle of a driver, from the initial learner's permit to testing, licensing, and international permit issuance.
+A Windows desktop app for a driving license office. Clerks log in, register people,
+take applications for new licenses, book and record the vision, written and street
+tests, and issue, renew, replace, detain and release licenses. Each service is
+recorded as an application with its own fee.
 
-## 🏗 System Architecture
+## What it does
 
-The solution implements a strict **3-Tier (N-Tier) Architecture** to ensure scalability, maintainability, and security:
+- Keeps one record per person (national number, contact details, photo). People must be
+  at least 18 when they are added.
+- A person can have only one open application per license class, and can't apply for a
+  class they already hold an active license in.
+- Tests run in order: the written test can only be booked after passing the vision test,
+  and the street test only after passing the written test. Only one open appointment per
+  test is allowed, and a passed test can't be booked again.
+- Booking a test after failing it creates a "retake test" application, so the person pays
+  the retake fee on top of the test fee. Once a result is saved the appointment is locked
+  and the pass/fail result can't be changed.
+- After all three tests are passed the license is issued. The first license also creates
+  the person's driver record. Expiry is set from the license class's validity period.
+- Renewal only works on an active license that has already expired. It deactivates the old
+  license and issues a new one, charging the application fee plus the class fee.
+- Replacing a lost or damaged license issues a new card with the same expiry date and no
+  license fee, only the application fee.
+- A license can be detained with a fine. Releasing it charges the release application fee
+  plus the fine.
+- International licenses can only be issued from an active class 3 license,
+  one active international license per person, valid for one year.
+- Application types, test types and their fees can be edited. Users can be added,
+  deactivated and given new passwords; inactive users can't log in.
 
-* **Presentation Layer:** Provides a rich, responsive Windows Forms user interface for clerks and administrators to perform daily operations.
-* **Business Logic Layer (BLL):** Encapsulates the complex validation rules, calculations, and workflow logic for license eligibility and test scheduling.
-* **Data Access Layer (DAL):** Handles all database interactions, executing optimized stored procedures and queries against the SQL Server database.
+## How it's built
 
-## 🚀 Key Modules & Features
+C# and Windows Forms on .NET Framework 4.8, with SQL Server through ADO.NET. The solution
+has three projects:
 
-### 🪪 License Management
-* **Issuance Lifecycle:** Complete workflows for issuing Local, International, and Replacement licenses.
-* **Administrative Actions:** Capabilities to Renew expired licenses, Replace lost or damaged cards, and Detain/Release licenses based on traffic violations and fines.
-* **Driver History:** Centralized tracking of a driver's entire history, including active licenses, past cancellations, and violation records.
+- `DVLD` - the Windows Forms UI.
+- `DVLD_Buisness` - business classes such as `clsLicense` and `clsLocalDrivingLicenseApplication`.
+- `DVLD_DataAccess` - SQL queries against the database.
 
-### 📝 Testing & Appointments
-* **Scheduling System:** Robust logic to book appointments for Vision, Theory, and Practical driving tests, ensuring no scheduling conflicts.
-* **Test Results:** Workflow to record pass/fail results that automatically trigger the next stage of the application process.
-* **Retake Logic:** Rules handling failing candidates, including locking retakes for a specific duration and applying penalty fees.
+## Running it
 
-### 👥 People & User Administration
-* **Centralized Person Profile:** A unified module to manage demographic data, ensuring a single source of truth for all applicants and employees.
-* **RBAC (Role-Based Access Control):** Secure login and user management system that restricts sensitive administrative operations to authorized personnel only.
-
-### 🌍 Application Processing
-* **Service Requests:** Handling mechanism for various application types (New Local License, Renew License, Replacement) with unique validation rules for each.
-* **Fee Management:** Automated calculation of application fees based on the specific service type and applicant status.
-
-## 🛠 Tech Stack
-
-* **Language:** C#
-* **Framework:** .NET Framework (Windows Forms)
-* **Database:** MS SQL Server
-* **Architecture:** 3-Tier (Presentation, BLL, DAL)
-* **Data Access:** ADO.NET
-
-## 📸 System Screenshots
-
-| Main Dashboard | License Info | Test Appointment |
-|:---:|:---:|:---:|
-| <img src="" width="250" alt="Dashboard"> | <img src="" width="250" alt="License Card"> | <img src="" width="250" alt="Scheduling"> |
-| *Admin Dashboard* | *Driver License* | *Test Booking* |
+1. Restore `DVLD_DataAccess/dbBackup/DVLD.bak` in SQL Server as a database named `DVLD`.
+2. Change the connection string in `DVLD_DataAccess/clsDataAccessSettings.cs` to match your server.
+3. Open `DVLD/DVLD.sln` in Visual Studio and run the `DVLD` project. It starts at the login screen.
+   Person photos are copied to `C:\DVLD-People-Images\`, which the app creates if needed.
